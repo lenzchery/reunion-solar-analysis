@@ -3,7 +3,7 @@
 ========================
 Descriptive statistics and spatial distribution map of Global Horizontal
 Irradiance (GHI) over Réunion Island (daily average, Global Solar Atlas,
-1999–2018).
+1999-2018).
 
 Prerequisite:
     Run 01_reproject_clip.py first. It produces the clipped raster used here.
@@ -135,14 +135,15 @@ def plot_ghi_map(raster, communes, output_png: Path):
     ax.set_ylabel("Northing (m)", fontsize=10, fontweight="bold", color="darkred")
     ax.set_title(
         "Spatial distribution of Global Horizontal Irradiance (GHI)\n"
-        "Reunion Island — Daily average (1999–2018)",
+        "Reunion Island, daily average (1999-2018)",
         fontweight="bold",
     )
 
     # Metadata box
     ax.text(
         1, -0.05,
-        "Author: Lenz Arly Chery\nCRS: RGR92 UTM Zone 40S\nSource: Global Solar Atlas",
+        ("Author: Lenz Arly Chery\nCRS: RGR92 UTM Zone 40S\n"
+        "Sources: Global Solar Atlas 3.0 (GHI),\nGADM v2.8 (commune boundaries)"),
         transform=ax.transAxes,
         ha="right",
         va="top",

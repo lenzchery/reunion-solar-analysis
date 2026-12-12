@@ -5,7 +5,8 @@ Preprocessing step for the solar potential analysis workflow.
 
 This script:
 - loads the Global Solar Atlas GHI raster;
-- assigns the correct CRS and handles NoData values;
+- declares the CRS (EPSG:2975) and handles NoData values; the raster was
+  reprojected once beforehand in QGIS, so no resampling is done here;
 - creates the La Réunion island boundary by dissolving municipal polygons;
 - clips the raster using the island boundary;
 - exports raster and vector outputs for further analysis.
@@ -73,7 +74,7 @@ def load_ghi_raster(raster_path, target_crs=TARGET_CRS):
 def load_island_boundary(communes_path, target_crs=TARGET_CRS):
     """Create a single island polygon from municipal boundaries."""
 
-    communes = gpd.read_file(communes_path)
+    communes = gpd.read_file(communes_path, engine="pyogrio")
 
     if communes.crs is None or str(communes.crs).upper() != target_crs:
         communes = communes.to_crs(target_crs)

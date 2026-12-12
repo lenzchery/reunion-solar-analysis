@@ -214,7 +214,8 @@ def plot_optimal_zones_map(
     ax.text(
         1,
         -0.05,
-        "Author: Lenz Arly Chery\nCRS: RGR92 UTM Zone 40S\nSource: Global Solar Atlas",
+        ("Author: Lenz Arly Chery\nCRS: RGR92 UTM Zone 40S\n"
+        "Sources: Global Solar Atlas 3.0 (GHI),\nGADM v2.8 (commune boundaries)"),
         transform=ax.transAxes,
         ha="right",
         va="top",

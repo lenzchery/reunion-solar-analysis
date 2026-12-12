@@ -17,17 +17,17 @@ url: "https://github.com/lenzchery/reunion-solar-analysis"
 identifiers:
   - type: doi
     value: "10.5281/zenodo.21708004"
-    description: "Concept DOI — always resolves to the latest version"
+    description: "Concept DOI, always resolves to the latest version"
 
 license: "MIT"
 
-version: "1.0.3"
+version: "1.0.4"
 
-date-released: "2026-08-11"
+date-released: "2026-12-12"
 
 keywords:
   - GIS
-  - Remote Sensing
+  - Raster Analysis
   - Solar Energy
   - Global Solar Atlas
   - Python
@@ -38,10 +38,11 @@ keywords:
   - Reproducible Research
 
 abstract: >
-  This repository contains a fully reproducible geospatial analysis of
-  Global Horizontal Irradiance (GHI) across Reunion Island, including
-  raster preprocessing, spatial distribution mapping and extraction of
-  optimal solar zones for solar cooking applications. This software provides a reproducible Python workflow for analysing Global Horizontal Irradiance (GHI) over Reunion Island, including raster preprocessing, spatial mapping and extraction of high solar-potential zones. It was developed as part of a Master's thesis at Université Paris-Saclay.
+  This software provides a fully reproducible Python workflow for analysing
+  Global Horizontal Irradiance (GHI) over Reunion Island, including raster
+  preprocessing, spatial distribution mapping and extraction of optimal solar
+  zones for solar cooking applications. It was developed as part of a
+  Master's thesis at Université Paris-Saclay.
 
 preferred-citation:
   type: software
@@ -50,6 +51,6 @@ preferred-citation:
       given-names: "Lenz Arly"
   title: "Reunion Solar Analysis: Spatial Assessment of Global Horizontal Irradiance (GHI) for Solar Cooking Applications"
   year: 2026
-  version: "1.0.3"
+  version: "1.0.4"
   doi: "10.5281/zenodo.21708004"
   url: "https://github.com/lenzchery/reunion-solar-analysis"

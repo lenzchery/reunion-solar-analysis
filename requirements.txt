@@ -1,7 +1,7 @@
 # ==========================================================
 # Project Requirements - GHI Mapping (Reunion Island)
 # Author: Lenz Arly Chéry
-# Python >= 3.11.15
+# Python 3.11
 #
 # Required libraries for:
 # - raster data processing,
@@ -9,10 +9,9 @@
 # - geospatial operations,
 # - cartographic visualization.
 #
-# Versions pinned to match the tested Conda environment
-# (reunion_solar.yml) exactly, so that `pip install -r
-# requirements.txt` reproduces the same environment as
-# `conda env create -f reunion_solar.yml`.
+# Versions are the same as in reunion_solar.yml, the
+# reference environment (conda-forge), with which the
+# results reported in the README were reproduced.
 # ==========================================================
 
 numpy==2.4.6
@@ -20,8 +19,8 @@ pandas==3.0.3
 matplotlib==3.10.9
 matplotlib-scalebar==0.9.0
 
-geopandas==0.14.4
-pyogrio==0.11.1
+geopandas==1.2.0
+pyogrio==0.12.1
 
 rasterio==1.4.4
 rioxarray==0.19.0
@@ -31,8 +30,9 @@ pyproj==3.7.2
 shapely==2.1.2
 
 # ==========================================================
-# Note: GDAL (system dependency of rasterio/geopandas/pyogrio)
-# is not pip-installable in a reliable way on Windows. Use
-# Conda instead (see reunion_solar.yml), or install GDAL 3.11.x
-# separately before running `pip install -r requirements.txt`.
+# Note: rasterio, pyogrio and shapely are installed from
+# binary wheels that bundle GDAL and GEOS, so no separate
+# GDAL install is normally needed. If a wheel is not
+# available for your platform, use the Conda environment
+# instead (reunion_solar.yml).
 # ==========================================================

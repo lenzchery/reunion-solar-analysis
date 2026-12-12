@@ -26,7 +26,7 @@ The thesis investigates the potential of solar energy for rice cooking applicati
 - solar resource assessment based on Global Solar Atlas data;
 - spatial analysis of solar potential.
 
-This repository focuses exclusively on the **spatial and remote sensing component** of the research.
+This repository focuses exclusively on the **spatial analysis component** of the research: raster processing, zonal extraction and mapping of a satellite-derived irradiance product (Global Solar Atlas). No satellite image processing (bands, spectral indices, classification) is performed here.
 
 The experimental cooking workflow, PostgreSQL database and generic geomatics utilities are maintained in separate repositories.
 
@@ -34,7 +34,7 @@ The experimental cooking workflow, PostgreSQL database and generic geomatics uti
 
 ## ⭐ Highlights
 
-- 🛰️ Processing of Global Horizontal Irradiance (GHI) data from Global Solar Atlas
+- 🛰️ Processing of satellite-derived Global Horizontal Irradiance (GHI) data from Global Solar Atlas
 - 🗺️ Fully reproducible Python geospatial workflow
 - 📡 Raster preprocessing using `rioxarray` and `rasterio`
 - 🌋 Island-scale solar resource mapping
@@ -75,9 +75,9 @@ This repository aims to:
 
 1. **Clip** the Global Solar Atlas GHI raster (daily average, 1999-2018), already reprojected to the island's target CRS (EPSG:2975) in QGIS, to the administrative extent of Reunion Island.
 2. **Map the spatial distribution of GHI** across the whole island.
-3. **Identify and quantify high solar-potential zones** (GHI ≥ 5 kWh/m²/day), a threshold recognized in the literature as optimal for solar cooking and photovoltaic applications (Muthusivagami et al., 2008), and cross-reference these zones with the communal (municipality-level) administrative boundaries.
+3. **Identify and quantify high solar-potential zones** (GHI ≥ 5 kWh/m²/day), a threshold chosen as the lower bound of the 5-7 kWh/m²/day range of mean daily radiation described as abundant for solar cooking in developing countries (Muthusivagami et al., 2010), and cross-reference these zones with the communal (municipality-level) administrative boundaries.
 
-This analysis forms the spatial backbone of the thesis: it makes it possible to bring together theoretical solar potential (satellite data) and areas of high energy demand (urbanized coastline), in order to identify the most relevant territories for deploying solar cooking technologies in Reunion.
+This analysis forms the spatial backbone of the thesis: it makes it possible to bring together theoretical solar potential (satellite-derived data) and areas of high energy demand (urbanized coastline), in order to identify the most relevant territories for deploying solar cooking technologies in Reunion.
 
 ---
 
@@ -114,7 +114,7 @@ reunion-solar-analysis/
         03_optimal_zones.py
 ```
 
-`figures/` holds static copies of the final maps, tracked for display in this README. `outputs/` is where the pipeline writes its results when you run it locally — it is not version-controlled (see `.gitignore`), since it is fully reproducible from `data/` via `scripts/`.
+`figures/` holds static copies of the final maps, tracked for display in this README. `outputs/` is where the pipeline writes its results when you run it locally; it is not version-controlled (see `.gitignore`), since it is fully reproducible from `data/` via `scripts/`.
 
 ---
 
@@ -165,37 +165,37 @@ The commune-level boundaries used to clip the raster and label the maps come fro
 | `02_ghi_distribution.py` | Descriptive GHI statistics and spatial-distribution map | `outputs/maps/Final_GHI_Distribution_Map.png`, `outputs/tables/ghi_statistics.csv` |
 | `03_optimal_zones.py` | Extraction of zones ≥ 5 kWh/m²/day, vectorization, area computation, and overlay with communes | `outputs/maps/Optimal_Solar_Zones.png`, `outputs/maps/optimal_zones.gpkg`, `outputs/maps/commune_centroids.gpkg`, `outputs/tables/optimal_solar_zones_area.csv` |
 
-**Note on the pipeline:** the raster reprojection step (WGS 84 → RGR92 / UTM 40S, EPSG:2975) was performed once in QGIS prior to committing `GHI_Reunion.tif` to this repository. From that point on, the entire pipeline — clipping, statistics, zone extraction, vectorization, and mapping — runs **entirely in Python** via `rioxarray`, `rasterio`, and `geopandas`.
+`commune_centroids.gpkg` holds, for each commune, the centroid of its optimal-zone part (not the centroid of the whole commune).
+
+**Note on the pipeline:** the raster reprojection step (WGS 84 → RGR92 / UTM 40S, EPSG:2975) was performed once in QGIS prior to committing `GHI_Reunion.tif` to this repository. From that point on, the entire pipeline (clipping, statistics, zone extraction, vectorization, and mapping) runs **entirely in Python** via `rioxarray`, `rasterio`, and `geopandas`.
 
 ---
 
 ## 💻 Installation
 
+Recommended route (Conda, reference environment):
+
 ```bash
 git clone https://github.com/lenzchery/reunion-solar-analysis.git
 cd reunion-solar-analysis
 
-conda create -n reunion_solar python=3.11.15
-conda activate reunion_solar
-
-conda install -c conda-forge \
-    geopandas rasterio rioxarray xarray gdal
-
-pip install -r requirements.txt
-```
-
-Or, using the provided Conda environment file directly:
-
-```bash
 conda env create -f reunion_solar.yml
 conda activate reunion_solar
+```
+
+`reunion_solar.yml` is a minimal, conda-forge-only environment: it lists only the libraries imported by the scripts, pinned to the versions with which the results below were reproduced (Windows, Python 3.11). GDAL, GEOS and PROJ are installed automatically as dependencies of `rasterio`, `pyogrio`, `shapely` and `pyproj`.
+
+Alternative, in an existing Python 3.11 environment (same versions, binary wheels; the Conda route above remains the reference):
+
+```bash
+pip install -r requirements.txt
 ```
 
 ---
 
 ## ▶️ Usage
 
-The GHI raster is already included in `data/raster/` (already reprojected to EPSG:2975, see "Methodology and scripts" above). The commune boundary file is **not** bundled (see "Data and Licenses" above) — download it from [purl.stanford.edu/pn417fx4462](https://purl.stanford.edu/pn417fx4462) and place `REU_adm2.shp` (+ `.dbf`/`.shx`/`.prj`) in `data/vectors/`. Then run the scripts in order:
+The GHI raster is already included in `data/raster/` (already reprojected to EPSG:2975, see "Methodology and scripts" above). The commune boundary file is **not** bundled (see "Data and licenses" above); download it from [purl.stanford.edu/pn417fx4462](https://purl.stanford.edu/pn417fx4462) and place `REU_adm2.shp` (+ `.dbf`/`.shx`/`.prj`) in `data/vectors/`. Then run the scripts in order:
 
 ```bash
 python scripts/01_reproject_clip.py
@@ -209,9 +209,11 @@ python scripts/03_optimal_zones.py
 
 - GHI across Reunion Island ranges from **1.37 to 5.50 kWh/m²/day** (island-wide average: **4.51 kWh/m²/day**).
 - **405.4 km², i.e. 16.1% of the territory**, has a GHI ≥ 5 kWh/m²/day.
-- Urbanized coastal areas (Saint-Denis, Saint-Paul, Saint-Pierre, Sainte-Marie, Saint-André) concentrate the optimal solar potential — precisely where energy demand is highest.
+- Urbanized coastal areas (Saint-Denis, Saint-Paul, Saint-Pierre, Sainte-Marie, Saint-André) concentrate the optimal solar potential. This repository contains no demand or population data, so the link with energy demand is not quantified here.
 
-> **Methodological note:** the island boundary used for clipping is derived by dissolving the communal layer (`REU_adm2.shp`) into a single polygon, rather than using a separate region-level boundary file. This slightly changes the traced coastline compared to an earlier version of this analysis (which reported 397.4 km² / 15.9%), since the optimal-GHI zone is concentrated right along the coast, where small differences in boundary tracing have a proportionally larger effect. The island-wide total area implied by this boundary (~2,513 km²) is consistent with the official area reported for Réunion Island (~2,512 km²; IGN/INSEE).
+> **Methodological note (difference with the Master's thesis):** the thesis this repository grew out of (Chery, 2025, Universite Paris-Saclay, M2 DAD) reports **397.4 km² (15.9%)** for the same raster and the same GHI ≥ 5 kWh/m²/day rule. That run clipped the raster with a separate region-level polygon (`REGION.shp`). This repository instead clips with the island polygon obtained by dissolving the GADM v2.8 communes (`REU_adm2.shp`), which gives **405.4 km² (16.1%)**. The two outlines differ by tens of metres (the GADM bounding box extends about 29 m further west, 26 m further south and 74 m further east). Because the optimal zone lies right along the coast, such differences matter: shifting the GADM outline by ±250 m, less than one pixel (about 257 m × 279 m), moves the result to 368 km² (15.0%) or 444 km² (17.3%). The figure should therefore be read as about 400 km² (roughly 16% of the island), not as a value precise to the square kilometre. The thesis figure was not modified; the figure reported here is the one reproducible from the inputs documented in this repository. The island-wide total implied by the GADM boundary (~2,513 km²) is consistent with the official area reported for Reunion Island (~2,512 km²; IGN/INSEE).
+
+> **How to read the 5 kWh/m²/day threshold:** it is a working definition used to screen the island for its highest-resource areas, not a physical minimum for solar cooking and not a photovoltaic criterion. The literature cited here only describes a 5-7 kWh/m²/day range of mean daily radiation as abundant for solar cooking (Muthusivagami et al., 2010). The thesis experiments point the same way: in the cooking experiments with a cumulative energy of 2.10 to 2.64 kWh/m² over the recording period (a period total, not a daily GHI), the critical temperature of 65 °C was exceeded and maintained (in the thesis, 65 °C is the practical cooking threshold, defined as the minimum internal temperature needed for a hygienic cooking of rice; the experimental workflow is documented in the thesis and is not yet published as a repository). Results should therefore be read as a relative ranking of areas, and "optimal" is the name of the class, not a guarantee of feasibility. Photovoltaic viability would call for a PV-output layer (for example PVOUT from Global Solar Atlas) rather than GHI. The figures also depend on the 250 m resolution of the input raster and on the clipping outline (see the methodological note above).
 
 ---
 
@@ -224,7 +226,7 @@ python scripts/03_optimal_zones.py
 </p>
 
 <p align="center">
-<em>Spatial distribution of daily average GHI (1999–2018) across Reunion Island, by commune.</em>
+<em>Spatial distribution of daily average GHI (1999-2018) across Reunion Island, by commune.</em>
 </p>
 
 <p align="center">
@@ -241,7 +243,7 @@ python scripts/03_optimal_zones.py
 
 ## 📄 License
 
-See the [LICENSE](LICENSE) file (MIT for the code; datasets remain under their original licenses — see "Data and Licenses" above).
+See the [LICENSE](LICENSE) file (MIT for the code; datasets remain under their original licenses; see "Data and licenses" above).
 
 ---
 
@@ -249,7 +251,7 @@ See the [LICENSE](LICENSE) file (MIT for the code; datasets remain under their o
 
 If you use this repository in academic work, please cite the software using the `CITATION.cff` metadata file or the DOI below:
 
-> **Chéry, L. A. (2026).** *Reunion Solar Analysis: Spatial Assessment of Global Horizontal Irradiance (GHI) for Solar Cooking Applications* (Version 1.0.3) [Computer software]. Zenodo.
+> **Chéry, L. A. (2026).** *Reunion Solar Analysis: Spatial Assessment of Global Horizontal Irradiance (GHI) for Solar Cooking Applications* (Version 1.0.4) [Computer software]. Zenodo.
 > https://doi.org/10.5281/zenodo.21708004
 
 Please also cite the associated Master's thesis when referring to the scientific results presented in this repository.
@@ -259,7 +261,7 @@ Please also cite the associated Master's thesis when referring to the scientific
 **Lenz Arly Chéry**
 
 Master 2 Développement Agricole Durable - parcours Food Security for Development
-Université Paris-Saclay (2024–2025)
+Université Paris-Saclay (2024-2025)
 
 GitHub: https://github.com/lenzchery
 
@@ -269,5 +271,5 @@ GitHub: https://github.com/lenzchery
 
 - Chéry, L. A. (2025). *Utilisation de l'énergie solaire pour la cuisson du riz à La Réunion : évaluation du potentiel solaire à partir d'expériences de cuisson et de données satellitaires.* Master's thesis, Université Paris-Saclay.
 - Global Solar Atlas. (2024). *Global Solar Atlas 3.0.* The World Bank Group / Solargis.
-- Muthusivagami, R. M., Velraj, R., & Sethumadhavan, R. (2008). Solar cookers with and without thermal storage — A review. *Renewable and Sustainable Energy Reviews*, 14(2), 691-701.
+- Muthusivagami, R. M., Velraj, R., & Sethumadhavan, R. (2010). Solar cookers with and without thermal storage: A review. *Renewable and Sustainable Energy Reviews*, 14(2), 691-701.
 - Hijmans, R. J. (2015). *Second-level Administrative Divisions, Reunion, 2015* [Shapefile]. Global Administrative Areas (GADM) v2.8. University of California, Berkeley, Museum of Vertebrate Zoology; International Rice Research Institute. Stanford Digital Repository. https://purl.stanford.edu/pn417fx4462
